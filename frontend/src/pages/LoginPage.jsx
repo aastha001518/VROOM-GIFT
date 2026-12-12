@@ -26,7 +26,7 @@ export default function LoginPage() {
 
     try {
       await login({ email, password, rememberMe });
-      navigate("/");
+      navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.message || "Unable to log in");
     } finally {
