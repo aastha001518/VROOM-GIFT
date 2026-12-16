@@ -8,6 +8,14 @@ import {
 import { AppError } from "../utils/AppError.js";
 import { validateEvent } from "../utils/validator.js";
 
+function parseId(value) {
+  const id = Number(value);
+  if (!Number.isInteger(id) || id < 1) {
+    throw new AppError("Invalid event id", 400);
+  }
+  return id;
+}
+
 export async function listEvents(req, res) {
   const { featured, search } = req.query;
   const events = await getEvents({ featured, search });
@@ -15,11 +23,7 @@ export async function listEvents(req, res) {
 }
 
 export async function getEvent(req, res) {
-  const id = Number(req.params.id);
-  if (Number.isNaN(id)) {
-    throw new AppError("Invalid event id", 400);
-  }
-  const event = await getEventById(id);
+  const event = await getEventById(parseId(req.params.id));
   if (!event) {
     throw new AppError("Event not found", 404);
   }
@@ -36,23 +40,24 @@ export async function addEvent(req, res) {
 }
 
 export async function editEvent(req, res) {
-  const id = Number(req.params.id);
-  if (Number.isNaN(id)) {
-    throw new AppError("Invalid event id", 400);
-  }
-  const event = await updateEvent(id, req.body);
-  if (!event) {
+  const id = parseId(req.params.id);
+  const existing = await getEventById(id);
+  if (!existing) {
     throw new AppError("Event not found", 404);
   }
+
+  const merged = { ...existing, ...req.body };
+  const error = validateEvent(merged);
+  if (error) {
+    throw new AppError(error, 400);
+  }
+
+  const event = await updateEvent(id, merged);
   res.json({ message: "Event updated", event });
 }
 
 export async function removeEvent(req, res) {
-  const id = Number(req.params.id);
-  if (Number.isNaN(id)) {
-    throw new AppError("Invalid event id", 400);
-  }
-  const event = await deleteEvent(id);
+  const event = await deleteEvent(parseId(req.params.id));
   if (!event) {
     throw new AppError("Event not found", 404);
   }

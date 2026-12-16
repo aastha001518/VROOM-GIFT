@@ -6,14 +6,14 @@ import {
   editEvent,
   removeEvent,
 } from "../controllers/eventController.js";
-import { protect } from "../middleware/authMiddleware.js";
+import { protect, authorize } from "../middleware/authMiddleware.js";
 
 const router = Router();
 
 router.get("/", listEvents);
 router.get("/:id", getEvent);
-router.post("/", protect, addEvent);
-router.put("/:id", protect, editEvent);
-router.delete("/:id", protect, removeEvent);
+router.post("/", protect, authorize("admin"), addEvent);
+router.put("/:id", protect, authorize("admin"), editEvent);
+router.delete("/:id", protect, authorize("admin"), removeEvent);
 
 export default router;

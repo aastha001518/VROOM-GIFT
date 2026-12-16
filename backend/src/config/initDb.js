@@ -11,6 +11,7 @@ import {
 } from "../model/membershipModel.js";
 import { createBookingsTable } from "../model/bookingModel.js";
 import { createGiftsTable } from "../model/giftModel.js";
+import { seedAdmin } from "./seedAdmin.js";
 
 export async function initDb() {
   await ensureDatabase();
@@ -26,4 +27,5 @@ export async function initDb() {
   await seedEvents();
   await seedMerchandise();
   await seedMemberships();
+  await seedAdmin();
 }
