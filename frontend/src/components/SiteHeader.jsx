@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../hooks/useAuth.js";
 import logoImg from "../assets/vroom-logo.png";
 import bagHomeIcon from "../assets/icon-bag.svg";
 import userHomeIcon from "../assets/icon-user.svg";
@@ -9,20 +9,19 @@ import userAuthIcon from "../assets/icon-user-auth.svg";
 
 const NAV_ITEMS = [
   { label: "HOME", to: "/", key: "home" },
-  { label: "EVENTS", to: "/#featured-events", key: "events" },
-  { label: "MERCHANDISE", to: "/#featured-events", key: "merchandise" },
-  { label: "MEMBERSHIP", to: "/#featured-events", key: "membership" },
-  { label: "GIFT", to: "/#featured-events", key: "gift" },
+  { label: "EVENTS", to: "/events", key: "events" },
+  { label: "MERCHANDISE", to: "/merchandise", key: "merchandise" },
+  { label: "MEMBERSHIP", to: "/membership", key: "membership" },
+  { label: "GIFT", to: "/gift", key: "gift" },
 ];
 
 export default function SiteHeader({ variant = "home", cartCount = 0 }) {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isHomeVariant = variant === "home";
-  const isHomeRoute = location.pathname === "/";
 
   async function handleLogout() {
     await logout();
@@ -57,7 +56,7 @@ export default function SiteHeader({ variant = "home", cartCount = 0 }) {
 
             <nav className="hidden h-full items-center gap-[24px] md:flex">
               {NAV_ITEMS.map((item) => {
-                const active = item.key === "home" && isHomeRoute;
+                const active = location.pathname === item.to;
                 return (
                   <Link
                     key={item.key}
@@ -85,23 +84,28 @@ export default function SiteHeader({ variant = "home", cartCount = 0 }) {
             </Link>
 
             <nav className="hidden items-center gap-[32px] pl-[24px] md:flex">
-              {NAV_ITEMS.map((item) => (
-                <Link
-                  key={item.key}
-                  to={item.to}
-                  className="font-display text-[14px] font-bold tracking-[0.7px] text-[#17181c] transition-colors hover:text-[#b3261e]"
-                >
-                  {item.label}
-                </Link>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const active = location.pathname === item.to;
+                return (
+                  <Link
+                    key={item.key}
+                    to={item.to}
+                    className={`font-display text-[14px] font-bold tracking-[0.7px] transition-colors hover:text-[#b3261e] ${
+                      active ? "text-[#b3261e]" : "text-[#17181c]"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
             </nav>
           </div>
         )}
 
         <div className="relative flex items-center gap-[16px] md:gap-[24px]">
           <Link
-            to="/#featured-events"
-            aria-label="Cart"
+            to="/events"
+            aria-label="Events bag"
             className="relative flex items-center justify-center p-[4px]"
           >
             <img
@@ -125,7 +129,7 @@ export default function SiteHeader({ variant = "home", cartCount = 0 }) {
               <button
                 type="button"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-full bg-[#17181c] px-3 py-1.5 text-white transition hover:bg-black"
+                className="flex cursor-pointer items-center gap-2 rounded-full bg-[#17181c] px-3 py-1.5 text-white transition hover:bg-black"
                 title={user.email}
               >
                 <span className="font-display text-[11px] font-bold uppercase tracking-[0.6px]">
@@ -138,13 +142,36 @@ export default function SiteHeader({ variant = "home", cartCount = 0 }) {
                   <p className="font-display text-[12px] font-bold text-[#17181c]">
                     {user.name}
                   </p>
-                  <p className="mb-3 truncate text-[12px] text-[#626168]">
+                  <p className="truncate text-[12px] text-[#626168]">
                     {user.email}
                   </p>
+                  <p className="font-display mb-3 mt-1 text-[10px] font-bold uppercase tracking-[0.8px] text-[#b3261e]">
+                    ROLE: {user.role}
+                  </p>
+
+                  <div className="mb-2 flex flex-col gap-1 border-t border-[#e4e2dd] pt-2">
+                    <Link
+                      to="/dashboard"
+                      onClick={() => setMenuOpen(false)}
+                      className="font-display rounded-[4px] px-2 py-1.5 text-[12px] font-bold text-[#17181c] hover:bg-[#fbf9f5]"
+                    >
+                      Dashboard
+                    </Link>
+                    {isAdmin && (
+                      <Link
+                        to="/admin/events"
+                        onClick={() => setMenuOpen(false)}
+                        className="font-display rounded-[4px] px-2 py-1.5 text-[12px] font-bold text-[#b3261e] hover:bg-[#fbf9f5]"
+                      >
+                        Admin Events
+                      </Link>
+                    )}
+                  </div>
+
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="font-display w-full rounded-[4px] bg-[#b3261e] px-3 py-2 text-[11px] font-bold uppercase tracking-[0.9px] text-white transition hover:bg-[#961f18]"
+                    className="font-display w-full cursor-pointer rounded-[4px] bg-[#b3261e] px-3 py-2 text-[11px] font-bold uppercase tracking-[0.9px] text-white transition hover:bg-[#961f18]"
                   >
                     Log Out
                   </button>
