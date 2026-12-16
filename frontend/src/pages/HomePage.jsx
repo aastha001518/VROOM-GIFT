@@ -181,23 +181,16 @@ export default function HomePage() {
               </p>
 
               <div className="mt-[24px] flex flex-wrap items-center gap-[16px]">
-                <button
-                  type="button"
-                  onClick={scrollToEvents}
-                  className="font-display flex cursor-pointer items-center gap-[10px] rounded-[4px] border border-black bg-black px-[25px] py-[13px] text-[12px] font-semibold uppercase leading-[16px] tracking-[0.6px] text-white transition hover:bg-[#1b1c1a]"
+                <Link
+                  to="/events"
+                  className="font-display flex items-center gap-[10px] rounded-[4px] border border-black bg-black px-[25px] py-[13px] text-[12px] font-semibold uppercase leading-[16px] tracking-[0.6px] text-white transition hover:bg-[#1b1c1a]"
                 >
                   <span>EXPLORE EVENTS</span>
                   <span className="size-[6px] rounded-full bg-[#b4271f]" />
-                </button>
+                </Link>
 
                 <Link
-                  to={user ? "/#featured-events" : "/login"}
-                  onClick={(e) => {
-                    if (user) {
-                      e.preventDefault();
-                      scrollToEvents();
-                    }
-                  }}
+                  to="/gift"
                   className="font-display flex items-center gap-[8px] rounded-[4px] border border-[#e4e2de] bg-white px-[25px] py-[13px] text-[12px] font-semibold uppercase leading-[16px] tracking-[0.6px] text-black transition hover:border-[#1b1c1a]"
                 >
                   <span>SEND A GIFT</span>
