@@ -1,0 +1,19 @@
+$kind: http-request
+url: "{{baseUrl}}/api/gifts"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "recipient_name": "Jordan Lee",
+      "recipient_email": "jordan@example.com",
+      "gift_type": "event_pass",
+      "event_id": 1,
+      "amount": 120,
+      "message": "See you on the grid!",
+      "delivery_date": "2026-12-15"
+    }
+order: 2000

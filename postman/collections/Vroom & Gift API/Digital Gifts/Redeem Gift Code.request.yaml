@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/gifts/redeem"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "gift_code": "VROOM-XXXX-XXXX"
+    }
+order: 3000
