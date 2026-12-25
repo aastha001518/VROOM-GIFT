@@ -23,6 +23,7 @@ export async function createEventsTable() {
       ADD COLUMN IF NOT EXISTS is_featured BOOLEAN NOT NULL DEFAULT FALSE,
       ADD COLUMN IF NOT EXISTS total_seats INTEGER NOT NULL DEFAULT 120,
       ADD COLUMN IF NOT EXISTS available_seats INTEGER NOT NULL DEFAULT 120,
+      ADD COLUMN IF NOT EXISTS guide_path TEXT,
       ADD COLUMN IF NOT EXISTS created_at TIMESTAMP NOT NULL DEFAULT NOW()
   `);
 }
@@ -242,6 +243,14 @@ export async function deleteEvent(id) {
   const result = await pool.query(
     "DELETE FROM events WHERE id = $1 RETURNING *",
     [id]
+  );
+  return result.rows[0];
+}
+
+export async function setGuide(id, guidePath) {
+  const result = await pool.query(
+    "UPDATE events SET guide_path = $1 WHERE id = $2 RETURNING *",
+    [guidePath, id]
   );
   return result.rows[0];
 }
