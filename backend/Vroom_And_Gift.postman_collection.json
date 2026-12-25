@@ -2,7 +2,7 @@
   "info": {
     "name": "Vroom & Gift API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Postman collection for testing Vroom & Gift backend endpoints (Auth, Events, Merchandise, Bookings, Gifts, Memberships)."
+    "description": "Complete Postman collection for Vroom & Gift Sprint 1-5 APIs (Auth with mandatory member avatar, Profile Avatar, Events CRUD + PDF Guide upload, Merchandise CRUD + Image upload, Bookings CRUD, Digital Gifts CRUD, Memberships)."
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8000" },
@@ -14,10 +14,7 @@
       "item": [
         {
           "name": "API Health Check",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/health"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
         }
       ]
     },
@@ -25,7 +22,7 @@
       "name": "Auth",
       "item": [
         {
-          "name": "Register",
+          "name": "Register Member (With Avatar)",
           "event": [
             {
               "listen": "test",
@@ -40,10 +37,15 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
-              "mode": "raw",
-              "raw": "{\n  \"name\": \"Alex Morgan\",\n  \"email\": \"alex@example.com\",\n  \"password\": \"password123\",\n  \"agreeToTerms\": true\n}"
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Alex Morgan", "type": "text" },
+                { "key": "email", "value": "alex@example.com", "type": "text" },
+                { "key": "password", "value": "password123", "type": "text" },
+                { "key": "agreeToTerms", "value": "true", "type": "text" },
+                { "key": "avatar", "type": "file", "src": "" }
+              ]
             },
             "url": "{{baseUrl}}/api/auth/register"
           }
@@ -67,7 +69,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"alex@example.com\",\n  \"password\": \"password123\",\n  \"rememberMe\": true\n}"
+              "raw": "{\n  \"email\": \"admin@vroomgift.com\",\n  \"password\": \"Admin@1234\",\n  \"rememberMe\": true\n}"
             },
             "url": "{{baseUrl}}/api/auth/login"
           }
@@ -82,30 +84,48 @@
         },
         {
           "name": "Logout",
+          "request": { "method": "POST", "url": "{{baseUrl}}/api/auth/logout" }
+        }
+      ]
+    },
+    {
+      "name": "Profile Avatar",
+      "item": [
+        {
+          "name": "Update Profile Avatar",
           "request": {
-            "method": "POST",
-            "url": "{{baseUrl}}/api/auth/logout"
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "avatar", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/profile/avatar"
+          }
+        },
+        {
+          "name": "Delete Profile Avatar (Admin Optional)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/profile/avatar"
           }
         }
       ]
     },
     {
-      "name": "Events",
+      "name": "Events (Admin CRUD + PDF Guide)",
       "item": [
         {
           "name": "List All Events",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/events" }
         },
         {
-          "name": "List Featured Events",
-          "request": { "method": "GET", "url": "{{baseUrl}}/api/events?featured=true" }
-        },
-        {
           "name": "Get Single Event",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/events/1" }
         },
         {
-          "name": "Create Event",
+          "name": "Create Event (Admin)",
           "request": {
             "method": "POST",
             "header": [
@@ -114,38 +134,63 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"event_name\": \"Suzuka Twilight GP\",\n  \"event_date\": \"2026-12-18\",\n  \"event_time\": \"17:00:00\",\n  \"location\": \"Suzuka Paddock Hall\",\n  \"starting_price\": 145,\n  \"badge\": \"NEW SERIES\",\n  \"date_label\": \"DEC 18\",\n  \"category\": \"Formula Watch Party\",\n  \"is_featured\": false\n}"
+              "raw": "{\n  \"event_name\": \"Suzuka Twilight GP\",\n  \"event_date\": \"2026-12-28\",\n  \"location\": \"Suzuka Paddock Hall\",\n  \"starting_price\": 145,\n  \"badge\": \"NEW SERIES\"\n}"
             },
             "url": "{{baseUrl}}/api/events"
           }
         },
         {
-          "name": "Update Event",
+          "name": "Update Event (Admin)",
           "request": {
             "method": "PUT",
             "header": [
               { "key": "Content-Type", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"starting_price\": 155\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"starting_price\": 160\n}" },
             "url": "{{baseUrl}}/api/events/1"
           }
         },
         {
-          "name": "Delete Event",
+          "name": "Delete Event (Admin)",
           "request": {
             "method": "DELETE",
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-            "url": "{{baseUrl}}/api/events/4"
+            "url": "{{baseUrl}}/api/events/5"
+          }
+        },
+        {
+          "name": "Upload Event Race Guide PDF (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "file", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/events/1/guide"
+          }
+        },
+        {
+          "name": "Download Event Race Guide PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/events/1/guide"
+          }
+        },
+        {
+          "name": "Delete Event Race Guide PDF (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/events/1/guide"
           }
         }
       ]
     },
     {
-      "name": "Merchandise",
+      "name": "Merchandise (Admin CRUD + Image Upload)",
       "item": [
         {
           "name": "List Merchandise",
@@ -154,11 +199,58 @@
         {
           "name": "Get Single Merchandise",
           "request": { "method": "GET", "url": "{{baseUrl}}/api/merchandise/1" }
+        },
+        {
+          "name": "Create Merchandise (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Paddock Jacket\",\n  \"category\": \"Apparel\",\n  \"price\": 120,\n  \"badge\": \"LIMITED\",\n  \"stock\": 25,\n  \"description\": \"Lightweight pit-lane jacket.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/merchandise"
+          }
+        },
+        {
+          "name": "Update Merchandise (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"price\": 110\n}" },
+            "url": "{{baseUrl}}/api/merchandise/1"
+          }
+        },
+        {
+          "name": "Upload Merchandise Photo (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [{ "key": "image", "type": "file", "src": "" }]
+            },
+            "url": "{{baseUrl}}/api/merchandise/1/image"
+          }
+        },
+        {
+          "name": "Delete Merchandise (Admin)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/merchandise/7"
+          }
         }
       ]
     },
     {
-      "name": "Bookings",
+      "name": "Bookings (User CRUD)",
       "item": [
         {
           "name": "List My Bookings",
@@ -178,9 +270,24 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"event_id\": 1,\n  \"seating_tier\": \"Apex Lounge\",\n  \"food_addons\": [\"Pit Lane Espresso\", \"Trackside Platter\"],\n  \"merch_addons\": [\"Vroom Racing Cap\"],\n  \"quantity\": 2\n}"
+              "raw": "{\n  \"event_id\": 1,\n  \"seating_tier\": \"Apex Lounge\",\n  \"quantity\": 2\n}"
             },
             "url": "{{baseUrl}}/api/bookings"
+          }
+        },
+        {
+          "name": "Update Booking",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"seating_tier\": \"Paddock VIP\",\n  \"quantity\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/bookings/1"
           }
         },
         {
@@ -190,11 +297,19 @@
             "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
             "url": "{{baseUrl}}/api/bookings/1/cancel"
           }
+        },
+        {
+          "name": "Delete Booking",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/bookings/1"
+          }
         }
       ]
     },
     {
-      "name": "Digital Gifts",
+      "name": "Digital Gifts (User CRUD)",
       "item": [
         {
           "name": "List My Gifts",
@@ -214,9 +329,32 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"recipient_name\": \"Jordan Lee\",\n  \"recipient_email\": \"jordan@example.com\",\n  \"gift_type\": \"event_pass\",\n  \"event_id\": 1,\n  \"amount\": 120,\n  \"message\": \"See you on the grid!\",\n  \"delivery_date\": \"2026-12-15\"\n}"
+              "raw": "{\n  \"recipient_name\": \"Jordan Lee\",\n  \"recipient_email\": \"jordan@example.com\",\n  \"gift_type\": \"paddock_credit\",\n  \"amount\": 50,\n  \"message\": \"See you on the grid!\"\n}"
             },
             "url": "{{baseUrl}}/api/gifts"
+          }
+        },
+        {
+          "name": "Update Digital Gift",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipient_name\": \"Jordan Lee\",\n  \"amount\": 100,\n  \"message\": \"Upgraded your paddock credit!\"\n}"
+            },
+            "url": "{{baseUrl}}/api/gifts/1"
+          }
+        },
+        {
+          "name": "Delete Digital Gift",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/api/gifts/1"
           }
         },
         {
@@ -251,10 +389,7 @@
               { "key": "Content-Type", "value": "application/json" },
               { "key": "Authorization", "value": "Bearer {{token}}" }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"tier_slug\": \"paddock_club\"\n}"
-            },
+            "body": { "mode": "raw", "raw": "{\n  \"tier_slug\": \"paddock_club\"\n}" },
             "url": "{{baseUrl}}/api/memberships/subscribe"
           }
         }
