@@ -1,6 +1,7 @@
 import pool from "../config/db.js";
 
-const PUBLIC_COLUMNS = "id, name, email, role, membership_tier, created_at";
+const PUBLIC_COLUMNS =
+  "id, name, email, role, membership_tier, avatar_path, created_at";
 
 export async function createUsersTable() {
   await pool.query(`
@@ -12,9 +13,14 @@ export async function createUsersTable() {
       role VARCHAR(20) NOT NULL DEFAULT 'member'
         CHECK (role IN ('admin', 'member')),
       membership_tier VARCHAR(40) NOT NULL DEFAULT 'none',
+      avatar_path TEXT,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
+
+  await pool.query(
+    "ALTER TABLE users ADD COLUMN IF NOT EXISTS avatar_path TEXT"
+  );
 }
 
 export async function findByEmail(email) {
@@ -56,12 +62,20 @@ export async function findById(id) {
   return result.rows[0];
 }
 
-export async function createUser(name, email, passwordHash) {
+export async function createUser(name, email, passwordHash, avatarPath = null) {
   const result = await pool.query(
-    `INSERT INTO users (name, email, password_hash)
-     VALUES ($1, $2, $3)
+    `INSERT INTO users (name, email, password_hash, avatar_path)
+     VALUES ($1, $2, $3, $4)
      RETURNING ${PUBLIC_COLUMNS}`,
-    [name, email, passwordHash]
+    [name, email, passwordHash, avatarPath]
+  );
+  return result.rows[0];
+}
+
+export async function setAvatar(id, avatarPath) {
+  const result = await pool.query(
+    `UPDATE users SET avatar_path = $1 WHERE id = $2 RETURNING ${PUBLIC_COLUMNS}`,
+    [avatarPath, id]
   );
   return result.rows[0];
 }
