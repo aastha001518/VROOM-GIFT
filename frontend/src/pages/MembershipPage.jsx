@@ -99,7 +99,7 @@ export default function MembershipPage() {
     <div className="flex min-h-screen flex-col bg-[#fbf9f5] text-[#17181c]">
       <SiteHeader variant="home" />
 
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-6 py-10 md:px-[48px]">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-10 sm:px-6 lg:px-10 xl:px-12">
         <div className="text-center">
           <span className="font-display inline-flex items-center gap-2 rounded-[2px] border border-[#e4e2dd] bg-white px-3 py-1 text-[10px] font-bold uppercase tracking-[1.2px] text-[#46464b]">
             <span className="size-1.5 rounded-full bg-[#b3261e]" />
