@@ -24,3 +24,20 @@ export function deleteEvent(id) {
     method: "DELETE",
   });
 }
+
+export function uploadEventGuide(id, formData) {
+  return apiRequest(`/api/events/${id}/guide`, {
+    method: "PUT",
+    body: formData,
+  });
+}
+
+export function removeEventGuide(id) {
+  return apiRequest(`/api/events/${id}/guide`, {
+    method: "DELETE",
+  });
+}
+
+export function eventGuideUrl(id) {
+  return `/api/events/${id}/guide`;
+}
