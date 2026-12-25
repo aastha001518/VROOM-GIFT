@@ -47,10 +47,12 @@ export function AuthProvider({ children }) {
     return data;
   }
 
-  async function register({ name, email, password, agreeToTerms }) {
+  async function register(payload) {
+    const body =
+      payload instanceof FormData ? payload : JSON.stringify(payload);
     const data = await apiRequest("/api/auth/register", {
       method: "POST",
-      body: JSON.stringify({ name, email, password, agreeToTerms }),
+      body,
     });
     if (data.token) {
       setStoredToken(data.token);
@@ -72,7 +74,16 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, isAdmin, login, register, logout, refreshUser }}
+      value={{
+        user,
+        loading,
+        isAdmin,
+        login,
+        register,
+        logout,
+        refreshUser,
+        updateUser: setUser,
+      }}
     >
       {children}
     </AuthContext.Provider>
