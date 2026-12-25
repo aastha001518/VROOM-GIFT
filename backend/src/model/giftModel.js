@@ -42,6 +42,14 @@ export async function getGiftsForUser(userId, email) {
   return result.rows;
 }
 
+export async function getGiftByIdForSender(id, senderId) {
+  const result = await pool.query(
+    "SELECT * FROM gifts WHERE id = $1 AND sender_id = $2",
+    [id, senderId]
+  );
+  return result.rows[0];
+}
+
 export async function createGift({
   sender_id,
   recipient_name,
@@ -70,6 +78,27 @@ export async function createGift({
       delivery_date,
       gift_code,
     ]
+  );
+  return result.rows[0];
+}
+
+export async function updateGift(id, senderId, { recipient_name, message, amount }) {
+  const result = await pool.query(
+    `UPDATE gifts
+     SET recipient_name = $3,
+         message = $4,
+         amount = $5
+     WHERE id = $1 AND sender_id = $2 AND status = 'sent'
+     RETURNING *`,
+    [id, senderId, recipient_name.trim(), message ?? "", Number(amount)]
+  );
+  return result.rows[0];
+}
+
+export async function deleteGift(id, senderId) {
+  const result = await pool.query(
+    "DELETE FROM gifts WHERE id = $1 AND sender_id = $2 AND status = 'sent' RETURNING *",
+    [id, senderId]
   );
   return result.rows[0];
 }
