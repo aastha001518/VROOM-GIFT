@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader.jsx";
+import SiteFooter from "../components/SiteFooter.jsx";
 import { apiRequest } from "../api/client.js";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../hooks/useAuth.js";
 
 import heroCarsImg from "../assets/hero-cars.png";
 import velocityImg from "../assets/event-velocity.png";
@@ -17,6 +18,27 @@ const IMAGE_MAP = {
   "apex-night-race": apexNightImg,
   "thunder-circuit": thunderImg,
 };
+
+const GALLERY_SHOTS = [
+  {
+    src: "/gallery/paddock-velocity.png",
+    alt: "Open-wheel grand prix formula racer carving a sweeping apex",
+    tag: "TRACKSIDE VIEWING",
+    caption: "Grand Valley Circuit Watch Party",
+  },
+  {
+    src: "/gallery/paddock-night.png",
+    alt: "Floodlit street circuit night racing atmosphere",
+    tag: "HOSPITALITY LOUNGE",
+    caption: "Marina Bay Night Circuit Experience",
+  },
+  {
+    src: "/gallery/paddock-sprint.png",
+    alt: "High-speed sprint race sports cars side by side",
+    tag: "SPRINT SERIES",
+    caption: "Silverstone Highlands Arena Dual",
+  },
+];
 
 const FALLBACK_EVENTS = [
   {
@@ -123,17 +145,11 @@ export default function HomePage() {
     }
   }
 
-  function scrollToEvents() {
-    document
-      .getElementById("featured-events")
-      ?.scrollIntoView({ behavior: "smooth" });
-  }
-
   return (
-    <div className="min-h-screen bg-[#fbf9f5] text-[#17181c]">
+    <div className="flex min-h-screen flex-col bg-[#fbf9f5] text-[#17181c]">
       <SiteHeader variant="home" cartCount={cartCount} />
 
-      <main className="mx-auto flex max-w-[1280px] flex-col px-6 py-[20px] md:px-[40px]">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-[20px] sm:px-6 lg:px-10 xl:px-12">
         {/* Top Telemetry Strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e2de] bg-[#fbf9f5] pb-[13px]">
           <div className="flex items-center gap-[12px]">
@@ -160,7 +176,7 @@ export default function HomePage() {
         </div>
 
         {/* Hero Section */}
-        <section className="py-[32px] md:py-[49.5px]">
+        <section className="py-[32px] md:py-[48px]">
           <div className="grid grid-cols-1 items-center gap-[32px] py-[8px] lg:grid-cols-12">
             <div className="flex flex-col items-start lg:col-span-7">
               <div className="flex items-center gap-[8px]">
@@ -170,12 +186,12 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h1 className="font-display mt-[16px] max-w-[576px] text-[32px] font-bold leading-[40.32px] tracking-[-0.9px] text-black sm:text-[36px]">
+              <h1 className="font-display mt-[16px] max-w-[680px] text-[32px] font-bold leading-[1.12] tracking-[-0.9px] text-black sm:text-[42px] xl:text-[48px]">
                 <span className="block">Experience the Race.</span>
                 <span className="block text-[#1b1c1a]">Share the Excitement.</span>
               </h1>
 
-              <p className="mt-[16px] max-w-[512px] text-[16px] leading-[26px] text-[#46464b]">
+              <p className="mt-[16px] max-w-[540px] text-[16px] leading-[26px] text-[#46464b]">
                 Discover race-watching events, build your experience and send
                 digital gifts.
               </p>
@@ -210,10 +226,13 @@ export default function HomePage() {
             </div>
 
             <div className="relative overflow-hidden rounded-[4px] border border-[#e4e2de] bg-white p-px lg:col-span-5">
-              <div className="relative h-[288px] w-full overflow-hidden">
+              <div className="relative aspect-[16/10] w-full overflow-hidden">
                 <img
                   src={heroCarsImg}
                   alt="Three stylized racing cars dueling through an apex curve"
+                  width="960"
+                  height="600"
+                  fetchPriority="high"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -227,7 +246,7 @@ export default function HomePage() {
         </section>
 
         {/* Featured Events Section */}
-        <section id="featured-events" className="flex flex-col gap-[12px] pb-[16px]">
+        <section id="featured-events" className="flex flex-col gap-[12px] pb-[20px]">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e2de] pb-[9px]">
             <div className="font-display flex items-baseline gap-[12px] uppercase">
               <h2 className="text-[18px] font-semibold leading-[24px] tracking-[-0.45px] text-black">
@@ -243,7 +262,7 @@ export default function HomePage() {
               onClick={() => setShowAll((prev) => !prev)}
               className="font-display flex cursor-pointer items-center gap-[6px] text-[12px] font-semibold uppercase leading-[16px] tracking-[0.6px] text-black transition hover:text-[#b4271f]"
             >
-              <span>{showAll ? "SHOW FEATURED ONLY" : "VIEW ALL 12 RACES"}</span>
+              <span>{showAll ? "SHOW FEATURED ONLY" : "VIEW ALL RACES"}</span>
               <img
                 src={arrowRightIcon}
                 alt=""
@@ -263,10 +282,12 @@ export default function HomePage() {
                   className="flex flex-col justify-between overflow-hidden rounded-[4px] border border-[#e4e2de] bg-white p-px"
                 >
                   <div>
-                    <div className="relative h-[145px] w-full overflow-hidden border-b border-[#e4e2de] bg-[#f0eeea]">
+                    <div className="relative h-[165px] w-full overflow-hidden border-b border-[#e4e2de] bg-[#f0eeea]">
                       <img
                         src={cardImg}
                         alt={event.event_name}
+                        loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover"
                       />
                       <span
@@ -327,6 +348,53 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* Trackside Gallery Section */}
+        <section id="gallery" className="py-[24px]">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#e4e2de] pb-[9px]">
+            <div className="font-display flex items-baseline gap-[12px] uppercase">
+              <h2 className="text-[18px] font-semibold leading-[24px] tracking-[-0.45px] text-black">
+                PADDOCK GALLERY
+              </h2>
+              <span className="text-[10px] font-bold leading-[14px] tracking-[0.5px] text-[#46464b]">
+                ATMOSPHERE &amp; TRACKSIDE MOMENTS
+              </span>
+            </div>
+            <Link
+              to="/merchandise"
+              className="font-display text-[12px] font-semibold uppercase tracking-[0.6px] text-[#b4271f] hover:underline"
+            >
+              SHOP PADDOCK GEAR →
+            </Link>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {GALLERY_SHOTS.map((shot) => (
+              <figure
+                key={shot.src}
+                className="overflow-hidden rounded-[4px] border border-[#e4e2de] bg-white"
+              >
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#f0eeea]">
+                  <img
+                    src={shot.src}
+                    alt={shot.alt}
+                    width="600"
+                    height="375"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="font-display absolute bottom-2 left-2 rounded-[2px] bg-black/85 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.8px] text-white">
+                    {shot.tag}
+                  </span>
+                </div>
+                <figcaption className="font-display px-3.5 py-2.5 text-[13px] font-semibold text-[#17181c]">
+                  {shot.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+
         {/* Bottom Accent Status Ticker */}
         <div className="mt-[8px] flex flex-wrap items-center justify-between gap-3 border-t border-[#e4e2de] pt-[9px]">
           <div className="font-display flex flex-wrap items-center gap-[12px] text-[11px] font-semibold uppercase leading-[20px] tracking-[1.1px] text-[#46464b]">
@@ -340,10 +408,12 @@ export default function HomePage() {
 
           <div className="font-display flex flex-wrap items-center gap-[16px] text-[11px] font-semibold uppercase leading-[20px] tracking-[1.1px] text-[#46464b]">
             <span>SYNCHRONIZED WITH TRACK PADDOCK</span>
-            <span>1440 × 900 CALIBRATED</span>
+            <span>RESPONSIVE VIEWPORT READY</span>
           </div>
         </div>
       </main>
+
+      <SiteFooter />
 
       {/* Event Details Modal */}
       {selectedEvent && (
