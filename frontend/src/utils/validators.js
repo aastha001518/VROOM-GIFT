@@ -25,3 +25,31 @@ export function validateEvent({ event_name, event_date, location, starting_price
 
   return errors;
 }
+
+export function validateMerchandise({ name, price, stock }) {
+  const errors = {};
+
+  if (!name || name.trim().length < 2) {
+    errors.name = "Item name must be at least 2 characters";
+  }
+
+  if (
+    price === "" ||
+    price === null ||
+    price === undefined ||
+    Number.isNaN(Number(price)) ||
+    Number(price) < 0
+  ) {
+    errors.price = "Enter a valid non-negative price";
+  }
+
+  if (
+    stock !== "" &&
+    stock !== undefined &&
+    (Number.isNaN(Number(stock)) || Number(stock) < 0)
+  ) {
+    errors.stock = "Stock must be 0 or greater";
+  }
+
+  return errors;
+}
