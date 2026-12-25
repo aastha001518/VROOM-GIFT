@@ -12,6 +12,7 @@ import { useAuth } from "../hooks/useAuth.js";
 import {
   createEvent,
   deleteEvent,
+  eventGuideUrl,
   getEvents,
   updateEvent,
 } from "../api/events.js";
@@ -54,6 +55,10 @@ export default function EventsPage() {
     };
   }, [debouncedSearch]);
 
+  function replaceEvent(updated) {
+    setEvents(events.map((ev) => (ev.id === updated.id ? updated : ev)));
+  }
+
   function openForm(eventItem = {}) {
     setNotice("");
     setEditing(eventItem);
@@ -68,7 +73,7 @@ export default function EventsPage() {
 
   async function handleUpdate(data) {
     const res = await updateEvent(editing.id, data);
-    setEvents(events.map((ev) => (ev.id === res.event.id ? res.event : ev)));
+    replaceEvent(res.event);
     setEditing(null);
     setNotice("Event updated");
   }
@@ -113,7 +118,7 @@ export default function EventsPage() {
     <div className="flex min-h-screen flex-col bg-[#fbf9f5] text-[#17181c]">
       <SiteHeader variant="home" />
 
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-6 py-8 md:px-[40px]">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-8 sm:px-6 lg:px-10 xl:px-12">
         <div className="flex flex-col gap-4 border-b border-[#e4e2de] pb-5 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-wrap items-baseline gap-3">
             <h1 className="font-display text-[30px] font-bold uppercase tracking-[-0.8px] text-[#17181c] sm:text-[36px]">
@@ -165,14 +170,16 @@ export default function EventsPage() {
             <p className="text-[#626168]">No events found.</p>
           )}
 
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {events.map((eventItem) => (
               <EventCard
                 key={eventItem.id}
                 event={eventItem}
                 canManage={isAdmin}
+                canOpenGuide={Boolean(user)}
                 onEdit={openForm}
                 onDelete={handleDelete}
+                onGuideChange={replaceEvent}
                 onViewDetails={(ev) => {
                   setSelectedEvent(ev);
                   setBookingMessage("");
@@ -225,6 +232,20 @@ export default function EventsPage() {
               {selectedEvent.description ||
                 "Live race-watching hospitality experience with paddock access and instant digital gifting options."}
             </p>
+
+            {selectedEvent.has_guide && user && (
+              <div className="mt-4">
+                <Button
+                  as="a"
+                  href={eventGuideUrl(selectedEvent.id)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  variant="outline"
+                >
+                  Open Race Guide PDF
+                </Button>
+              </div>
+            )}
 
             <div className="mt-5 flex items-center justify-between rounded-[4px] bg-[#fbf9f5] p-4">
               <div>
