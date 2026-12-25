@@ -38,7 +38,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col bg-[#fbf9f5] text-[#17181c]">
       <SiteHeader variant="auth" />
 
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center gap-10 px-6 py-12 lg:flex-row lg:gap-[64px]">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col items-center justify-center gap-10 px-4 py-12 sm:px-6 lg:flex-row lg:gap-[64px] lg:px-10">
         {/* Left Paddock Pass Card */}
         <section className="flex h-[288px] w-full max-w-[544px] flex-col overflow-hidden rounded-[4px] bg-[#17181c]">
           <div className="font-display flex h-[64px] items-center justify-between px-[28px] font-bold">
