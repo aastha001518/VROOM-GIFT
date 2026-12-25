@@ -38,6 +38,10 @@ export default function AdminEventsPage() {
     };
   }, []);
 
+  function replaceEvent(updated) {
+    setEvents(events.map((ev) => (ev.id === updated.id ? updated : ev)));
+  }
+
   function openForm(eventItem = {}) {
     setNotice("");
     setEditing(eventItem);
@@ -52,7 +56,7 @@ export default function AdminEventsPage() {
 
   async function handleUpdate(data) {
     const res = await updateEvent(editing.id, data);
-    setEvents(events.map((ev) => (ev.id === res.event.id ? res.event : ev)));
+    replaceEvent(res.event);
     setEditing(null);
     setNotice("Event updated");
   }
@@ -74,18 +78,18 @@ export default function AdminEventsPage() {
     <div className="flex min-h-screen flex-col bg-[#fbf9f5] text-[#17181c]">
       <SiteHeader variant="auth" />
 
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col px-6 py-10 md:px-[48px]">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col px-4 py-10 sm:px-6 lg:px-10 xl:px-12">
         <div className="flex flex-col gap-4 border-b border-[#e4e2dd] pb-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-display text-[11px] font-bold uppercase tracking-[1.65px] text-[#b3261e]">
               ADMIN AREA · RBAC PROTECTED
             </p>
             <h1 className="font-display mt-2 text-[32px] font-bold tracking-[-1px] text-[#17181c]">
-              Manage Race Events
+              Manage Race Events &amp; Guides
             </h1>
             <p className="mt-1 text-[14px] text-[#626168]">
-              Only admin accounts can access this page and perform create,
-              update, or delete actions.
+              Admin accounts can create, update, delete events, and upload PDF
+              race guides.
             </p>
           </div>
 
@@ -110,14 +114,16 @@ export default function AdminEventsPage() {
 
         <div className="mt-6">
           {loading && <p className="text-[#626168]">Loading events...</p>}
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {events.map((eventItem) => (
               <EventCard
                 key={eventItem.id}
                 event={eventItem}
                 canManage={true}
+                canOpenGuide={true}
                 onEdit={openForm}
                 onDelete={handleDelete}
+                onGuideChange={replaceEvent}
               />
             ))}
           </div>
