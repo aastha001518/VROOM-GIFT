@@ -14,21 +14,30 @@ export function setStoredToken(token) {
 
 export async function apiRequest(path, options = {}) {
   const token = getStoredToken();
+  const isForm = options.body instanceof FormData;
+
   const headers = {
-    "Content-Type": "application/json",
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(!isForm && options.body ? { "Content-Type": "application/json" } : {}),
     ...(options.headers || {}),
   };
 
-  const response = await fetch(path, {
-    ...options,
-    headers,
-    credentials: "include",
-  });
+  let response;
+  try {
+    response = await fetch(path, {
+      ...options,
+      headers,
+      credentials: "include",
+    });
+  } catch {
+    throw new Error("Cannot reach the server. Is the backend running?");
+  }
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.message || "Request failed");
+    const error = new Error(data.message || "Request failed");
+    error.status = response.status;
+    throw error;
   }
   return data;
 }
