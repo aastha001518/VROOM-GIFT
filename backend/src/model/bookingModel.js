@@ -20,7 +20,7 @@ export async function createBookingsTable() {
 
 export async function getBookingsByUser(userId) {
   const result = await pool.query(
-    `SELECT b.*, e.event_name, e.event_date, e.location, e.date_label
+    `SELECT b.*, e.event_name, e.event_date, e.location, e.date_label, e.starting_price
      FROM bookings b
      JOIN events e ON e.id = b.event_id
      WHERE b.user_id = $1
@@ -32,7 +32,7 @@ export async function getBookingsByUser(userId) {
 
 export async function getBookingById(id, userId) {
   const result = await pool.query(
-    `SELECT b.*, e.event_name, e.event_date, e.location, e.date_label
+    `SELECT b.*, e.event_name, e.event_date, e.location, e.date_label, e.starting_price
      FROM bookings b
      JOIN events e ON e.id = b.event_id
      WHERE b.id = $1 AND b.user_id = $2`,
@@ -65,7 +65,35 @@ export async function createBooking({
       Number(total_price),
     ]
   );
-  return result.rows[0];
+  return getBookingById(result.rows[0].id, user_id);
+}
+
+export async function updateBooking(
+  id,
+  userId,
+  { seating_tier, food_addons, merch_addons, quantity, total_price }
+) {
+  const result = await pool.query(
+    `UPDATE bookings
+     SET seating_tier = $3,
+         food_addons = $4::jsonb,
+         merch_addons = $5::jsonb,
+         quantity = $6,
+         total_price = $7
+     WHERE id = $1 AND user_id = $2
+     RETURNING *`,
+    [
+      id,
+      userId,
+      seating_tier,
+      JSON.stringify(food_addons),
+      JSON.stringify(merch_addons),
+      Number(quantity),
+      Number(total_price),
+    ]
+  );
+  if (!result.rows[0]) return null;
+  return getBookingById(id, userId);
 }
 
 export async function cancelBooking(id, userId) {
@@ -74,6 +102,15 @@ export async function cancelBooking(id, userId) {
      SET status = 'cancelled'
      WHERE id = $1 AND user_id = $2
      RETURNING *`,
+    [id, userId]
+  );
+  if (!result.rows[0]) return null;
+  return getBookingById(id, userId);
+}
+
+export async function deleteBooking(id, userId) {
+  const result = await pool.query(
+    "DELETE FROM bookings WHERE id = $1 AND user_id = $2 RETURNING *",
     [id, userId]
   );
   return result.rows[0];
