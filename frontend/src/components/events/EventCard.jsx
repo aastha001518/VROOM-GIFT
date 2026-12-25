@@ -1,5 +1,7 @@
 import { useState } from "react";
 import Button from "../ui/Button.jsx";
+import GuideUploader from "./GuideUploader.jsx";
+import { eventGuideUrl } from "../../api/events.js";
 import velocityImg from "../../assets/event-velocity.png";
 import apexNightImg from "../../assets/event-apex-night.png";
 import thunderImg from "../../assets/event-thunder.png";
@@ -25,9 +27,11 @@ function formatDate(event) {
 export default function EventCard({
   event,
   canManage,
+  canOpenGuide,
   onEdit,
   onDelete,
   onViewDetails,
+  onGuideChange,
 }) {
   const [confirming, setConfirming] = useState(false);
   const cardImg = IMAGE_MAP[event.image_key] || velocityImg;
@@ -35,10 +39,12 @@ export default function EventCard({
   return (
     <article className="flex flex-col justify-between overflow-hidden rounded-[4px] border border-[#e4e2dd] bg-white">
       <div>
-        <div className="relative h-[155px] w-full overflow-hidden border-b border-[#e4e2dd] bg-[#f0eeea]">
+        <div className="relative h-[165px] w-full overflow-hidden border-b border-[#e4e2dd] bg-[#f0eeea]">
           <img
             src={cardImg}
             alt={event.event_name}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover"
           />
           <span
@@ -70,7 +76,7 @@ export default function EventCard({
       </div>
 
       <div className="border-t border-[#e4e2dd] px-4 py-3">
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="font-display block text-[10px] font-bold uppercase tracking-[1px] text-[#626168]">
               STARTING AT
@@ -80,34 +86,53 @@ export default function EventCard({
             </span>
           </div>
 
-          {onViewDetails && (
-            <Button variant="dark" onClick={() => onViewDetails(event)}>
-              View details
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {event.has_guide && canOpenGuide && (
+              <Button
+                as="a"
+                href={eventGuideUrl(event.id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="outline"
+              >
+                Guide PDF
+              </Button>
+            )}
+            {onViewDetails && (
+              <Button variant="dark" onClick={() => onViewDetails(event)}>
+                View details
+              </Button>
+            )}
+          </div>
         </div>
 
         {canManage && (
-          <div className="mt-3 flex flex-wrap gap-2 border-t border-[#e4e2dd] pt-3">
-            {confirming ? (
-              <>
-                <Button variant="danger" onClick={() => onDelete(event)}>
-                  Yes, delete
-                </Button>
-                <Button variant="outline" onClick={() => setConfirming(false)}>
-                  Cancel
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button variant="outline" onClick={() => onEdit(event)}>
-                  Edit
-                </Button>
-                <Button variant="ghost" onClick={() => setConfirming(true)}>
-                  Delete
-                </Button>
-              </>
+          <div className="mt-3 flex flex-col gap-3 border-t border-[#e4e2dd] pt-3">
+            {onGuideChange && (
+              <GuideUploader event={event} onChange={onGuideChange} />
             )}
+
+            <div className="flex flex-wrap gap-2">
+              {confirming ? (
+                <>
+                  <Button variant="danger" onClick={() => onDelete(event)}>
+                    Yes, delete
+                  </Button>
+                  <Button variant="outline" onClick={() => setConfirming(false)}>
+                    Cancel
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <Button variant="outline" onClick={() => onEdit(event)}>
+                    Edit
+                  </Button>
+                  <Button variant="ghost" onClick={() => setConfirming(true)}>
+                    Delete
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         )}
       </div>
