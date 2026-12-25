@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/events"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "event_name": "Suzuka Twilight GP",
+      "event_date": "2026-12-18",
+      "event_time": "17:00:00",
+      "location": "Suzuka Paddock Hall",
+      "starting_price": 145,
+      "badge": "NEW SERIES",
+      "date_label": "DEC 18",
+      "category": "Formula Watch Party",
+      "is_featured": false
+    }
+order: 4000

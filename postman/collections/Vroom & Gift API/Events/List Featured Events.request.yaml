@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/events?featured=true"
+method: GET
+queryParams:
+  featured: "true"
+order: 2000

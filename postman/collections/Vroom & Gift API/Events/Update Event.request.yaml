@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/events/1"
+method: PUT
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "starting_price": 155
+    }
+order: 5000
