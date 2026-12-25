@@ -15,7 +15,7 @@ export default function LegalDocumentLayout({
     <div className="flex min-h-screen flex-col bg-[#fbf9f5] text-[#17181c]">
       <SiteHeader variant="auth" />
 
-      <main className="mx-auto w-full max-w-[1280px] flex-1 px-6 py-10 md:px-[48px] md:py-14">
+      <main className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-10 sm:px-6 md:py-14 lg:px-10 xl:px-12">
         {/* Top Editorial Banner */}
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#e4e2dd] pb-6">
           <div>
