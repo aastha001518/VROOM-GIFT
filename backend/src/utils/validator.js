@@ -21,7 +21,7 @@ export function validateRegister(body) {
   if (password.length > 72) {
     return "Password must be at most 72 characters";
   }
-  if (agreeToTerms === false) {
+  if (agreeToTerms === false || agreeToTerms === "false") {
     return "You must agree to the Terms and Privacy Policy";
   }
   return null;
@@ -54,8 +54,34 @@ export function validateEvent(body) {
   if (!location || typeof location !== "string" || !location.trim()) {
     return "location is required";
   }
-  if (starting_price === undefined || Number.isNaN(Number(starting_price)) || Number(starting_price) < 0) {
+  if (
+    starting_price === undefined ||
+    Number.isNaN(Number(starting_price)) ||
+    Number(starting_price) < 0
+  ) {
     return "Valid starting_price is required";
+  }
+  return null;
+}
+
+export function validateMerchandise(body) {
+  const { name, price, stock } = body ?? {};
+  if (!name || typeof name !== "string" || name.trim().length < 2) {
+    return "Merchandise name must be at least 2 characters";
+  }
+  if (
+    price === undefined ||
+    price === "" ||
+    Number.isNaN(Number(price)) ||
+    Number(price) < 0
+  ) {
+    return "Valid non-negative price is required";
+  }
+  if (
+    stock !== undefined &&
+    (Number.isNaN(Number(stock)) || Number(stock) < 0)
+  ) {
+    return "Stock must be 0 or greater";
   }
   return null;
 }
@@ -68,8 +94,11 @@ export function validateBooking(body) {
   if (seating_tier && typeof seating_tier !== "string") {
     return "seating_tier must be a string";
   }
-  if (quantity !== undefined && (Number.isNaN(Number(quantity)) || Number(quantity) < 1)) {
-    return "quantity must be at least 1";
+  if (
+    quantity !== undefined &&
+    (!Number.isInteger(Number(quantity)) || Number(quantity) < 1)
+  ) {
+    return "quantity must be a whole number of at least 1";
   }
   return null;
 }
@@ -79,7 +108,11 @@ export function validateGift(body) {
   if (!recipient_name || typeof recipient_name !== "string" || !recipient_name.trim()) {
     return "recipient_name is required";
   }
-  if (!recipient_email || typeof recipient_email !== "string" || !EMAIL_REGEX.test(recipient_email.trim())) {
+  if (
+    !recipient_email ||
+    typeof recipient_email !== "string" ||
+    !EMAIL_REGEX.test(recipient_email.trim())
+  ) {
     return "Valid recipient_email is required";
   }
   const allowedTypes = ["event_pass", "merch_bundle", "paddock_credit"];
