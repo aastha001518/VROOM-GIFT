@@ -1,10 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import SiteHeader from "../components/SiteHeader.jsx";
 import SiteFooter from "../components/SiteFooter.jsx";
-import { useAuth } from "../context/AuthContext.jsx";
+import { useAuth } from "../hooks/useAuth.js";
 import showPasswordIcon from "../assets/icon-eye.svg";
 import continueArrowIcon from "../assets/icon-arrow-white.svg";
+
+const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_SIZE = 2 * 1024 * 1024;
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -13,14 +16,51 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [avatarFile, setAvatarFile] = useState(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
   const [agreeToTerms, setAgreeToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) URL.revokeObjectURL(avatarPreview);
+    };
+  }, [avatarPreview]);
+
+  function handleAvatarChange(e) {
+    const chosen = e.target.files[0];
+    setError("");
+    if (!chosen) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      return;
+    }
+    if (!ALLOWED_TYPES.includes(chosen.type)) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      setError("Profile picture must be a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (chosen.size > MAX_SIZE) {
+      setAvatarFile(null);
+      setAvatarPreview("");
+      setError("Profile picture must be smaller than 2 MB.");
+      return;
+    }
+    setAvatarFile(chosen);
+    setAvatarPreview(URL.createObjectURL(chosen));
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
+
+    if (!avatarFile) {
+      setError("Profile picture is mandatory to create a member account.");
+      return;
+    }
 
     if (!agreeToTerms) {
       setError("Please agree to the Terms and Privacy Policy.");
@@ -29,7 +69,14 @@ export default function RegisterPage() {
 
     setSubmitting(true);
     try {
-      await register({ name, email, password, agreeToTerms });
+      const formData = new FormData();
+      formData.append("name", name.trim());
+      formData.append("email", email.trim());
+      formData.append("password", password);
+      formData.append("agreeToTerms", String(agreeToTerms));
+      formData.append("avatar", avatarFile);
+
+      await register(formData);
       navigate("/dashboard", { replace: true });
     } catch (err) {
       setError(err.message || "Unable to create account");
@@ -42,7 +89,7 @@ export default function RegisterPage() {
     <div className="flex min-h-screen flex-col bg-[#fbf9f5] text-[#17181c]">
       <SiteHeader variant="auth" />
 
-      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col items-center justify-center gap-10 px-6 py-12 lg:flex-row lg:gap-[64px]">
+      <main className="mx-auto flex w-full max-w-[1600px] flex-1 flex-col items-center justify-center gap-10 px-4 py-12 sm:px-6 lg:flex-row lg:gap-[64px] lg:px-10">
         {/* Left Paddock Pass Card */}
         <section className="flex h-[288px] w-full max-w-[544px] flex-col overflow-hidden rounded-[4px] bg-[#17181c]">
           <div className="font-display flex h-[64px] items-center justify-between px-[28px] font-bold">
@@ -74,7 +121,7 @@ export default function RegisterPage() {
         </section>
 
         {/* Right Registration Panel */}
-        <section className="flex min-h-[624px] w-full max-w-[496px] flex-col justify-center gap-[22px] rounded-[4px] border border-[#e4e2dd] bg-white px-[32px] py-[28px] sm:px-[40px]">
+        <section className="flex w-full max-w-[496px] flex-col justify-center gap-[22px] rounded-[4px] border border-[#e4e2dd] bg-white px-[32px] py-[28px] sm:px-[40px]">
           <div className="flex flex-col gap-[8px]">
             <p className="font-display text-[11px] font-bold leading-[16px] tracking-[1.65px] text-[#b3261e]">
               ACCOUNT SETUP
@@ -93,6 +140,36 @@ export default function RegisterPage() {
                 {error}
               </div>
             )}
+
+            <div className="flex flex-col gap-[7px]">
+              <span className="font-display text-[11px] font-bold leading-[16px] tracking-[1.15px] text-[#17181c]">
+                PROFILE PICTURE <span className="text-[#b3261e]">*</span>
+              </span>
+              <div className="flex items-center gap-3 rounded-[4px] border border-[#aca8a0] bg-[#fbf9f5] p-3">
+                {avatarPreview ? (
+                  <img
+                    src={avatarPreview}
+                    alt="Profile preview"
+                    className="size-12 shrink-0 rounded-full border border-[#e4e2dd] object-cover"
+                  />
+                ) : (
+                  <div className="font-display flex size-12 shrink-0 items-center justify-center rounded-full border border-[#e4e2dd] bg-[#17181c] text-[11px] font-bold text-white">
+                    PHOTO
+                  </div>
+                )}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={handleAvatarChange}
+                  required
+                  aria-label="Profile picture (required)"
+                  className="w-full text-xs text-[#46464b] file:mr-3 file:cursor-pointer file:rounded-[4px] file:border-0 file:bg-[#17181c] file:px-3 file:py-1.5 file:text-[11px] file:font-bold file:uppercase file:text-white hover:file:bg-black"
+                />
+              </div>
+              <span className="text-[11px] text-[#626168]">
+                Required for members · JPG, PNG or WebP (max 2 MB)
+              </span>
+            </div>
 
             <label className="flex flex-col gap-[7px]">
               <span className="font-display text-[11px] font-bold leading-[16px] tracking-[1.15px] text-[#17181c]">
