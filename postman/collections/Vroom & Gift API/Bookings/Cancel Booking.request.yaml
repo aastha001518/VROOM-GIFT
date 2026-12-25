@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/bookings/1/cancel"
+method: PATCH
+headers:
+  Authorization: Bearer {{token}}
+order: 3000

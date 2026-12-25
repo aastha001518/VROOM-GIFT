@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/bookings"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{token}}
+body:
+  type: text
+  content: |-
+    {
+      "event_id": 1,
+      "seating_tier": "Apex Lounge",
+      "food_addons": ["Pit Lane Espresso", "Trackside Platter"],
+      "merch_addons": ["Vroom Racing Cap"],
+      "quantity": 2
+    }
+order: 2000
