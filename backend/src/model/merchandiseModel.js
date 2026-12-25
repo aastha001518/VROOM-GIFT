@@ -11,9 +11,14 @@ export async function createMerchandiseTable() {
       description TEXT,
       stock INTEGER NOT NULL DEFAULT 50,
       image_key VARCHAR(100),
+      image_path TEXT,
       created_at TIMESTAMP NOT NULL DEFAULT NOW()
     )
   `);
+
+  await pool.query(
+    "ALTER TABLE merchandise ADD COLUMN IF NOT EXISTS image_path TEXT"
+  );
 }
 
 export async function seedMerchandise() {
@@ -27,7 +32,7 @@ export async function seedMerchandise() {
       name: "Vroom Racing Cap",
       category: "Headwear",
       price: 38.0,
-      badge: "PADDOCK EDITION",
+      badge: "POPULAR",
       description: "Structured motorsport twill cap with crimson apex stitch.",
       stock: 60,
       image_key: "vroom-cap",
@@ -36,7 +41,7 @@ export async function seedMerchandise() {
       name: "Vroom T-Shirt",
       category: "Apparel",
       price: 45.0,
-      badge: "BESTSELLER",
+      badge: "VERIFIED",
       description: "Heavyweight cotton tee featuring Swiss telemetry print.",
       stock: 80,
       image_key: "vroom-tshirt",
@@ -45,7 +50,7 @@ export async function seedMerchandise() {
       name: "Racing Hoodie",
       category: "Apparel",
       price: 88.0,
-      badge: "LIMITED",
+      badge: "NEW DROP",
       description: "Brushed fleece paddock hoodie with contrast seam detailing.",
       stock: 35,
       image_key: "racing-hoodie",
@@ -54,7 +59,7 @@ export async function seedMerchandise() {
       name: "Vroom Mug",
       category: "Accessories",
       price: 24.0,
-      badge: "GRID SERIES",
+      badge: "CERAMIC",
       description: "Matte ceramic mug calibrated for morning race telemetry.",
       stock: 90,
       image_key: "vroom-mug",
@@ -63,7 +68,7 @@ export async function seedMerchandise() {
       name: "Racing Keychain",
       category: "Accessories",
       price: 18.0,
-      badge: "COLLECTOR",
+      badge: "ESSENTIAL",
       description: "Machined anodized aluminum paddock pass keyring.",
       stock: 120,
       image_key: "racing-keychain",
@@ -72,7 +77,7 @@ export async function seedMerchandise() {
       name: "Vroom Tote Bag",
       category: "Accessories",
       price: 32.0,
-      badge: "ESSENTIAL",
+      badge: "CANVAS",
       description: "Heavy canvas race-day carryall with interior bottle sleeve.",
       stock: 70,
       image_key: "vroom-tote",
@@ -122,13 +127,59 @@ export async function createMerchandise({
   badge = "NEW",
   description = null,
   stock = 50,
-  image_key = null,
+  image_key = "vroom-cap",
 }) {
   const result = await pool.query(
     `INSERT INTO merchandise (name, category, price, badge, description, stock, image_key)
      VALUES ($1, $2, $3, $4, $5, $6, $7)
      RETURNING *`,
     [name.trim(), category, Number(price), badge, description, Number(stock), image_key]
+  );
+  return result.rows[0];
+}
+
+export async function updateMerchandise(id, data) {
+  const existing = await getMerchandiseById(id);
+  if (!existing) return null;
+
+  const merged = { ...existing, ...data };
+  const result = await pool.query(
+    `UPDATE merchandise
+     SET name = $2,
+         category = $3,
+         price = $4,
+         badge = $5,
+         description = $6,
+         stock = $7,
+         image_key = $8
+     WHERE id = $1
+     RETURNING *`,
+    [
+      id,
+      String(merged.name).trim(),
+      merged.category,
+      Number(merged.price),
+      merged.badge,
+      merged.description,
+      Number(merged.stock),
+      merged.image_key,
+    ]
+  );
+  return result.rows[0];
+}
+
+export async function deleteMerchandise(id) {
+  const result = await pool.query(
+    "DELETE FROM merchandise WHERE id = $1 RETURNING *",
+    [id]
+  );
+  return result.rows[0];
+}
+
+export async function setMerchImage(id, imagePath) {
+  const result = await pool.query(
+    "UPDATE merchandise SET image_path = $1 WHERE id = $2 RETURNING *",
+    [imagePath, id]
   );
   return result.rows[0];
 }
